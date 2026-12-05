@@ -1,199 +1,168 @@
 package com.abcoding.connect.presentation.components
 
-import android.annotation.SuppressLint
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import android.os.Build
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.AddBox
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.abcoding.connect.R
 import com.abcoding.connect.domain.models.BottomNavItem
 import com.abcoding.connect.presentation.util.Screen
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.haze
-import dev.chrisbanes.haze.hazeChild
+import com.abcoding.connect.presentation.util.navigateToTab
+import com.abcoding.liquidglass.LiquidGlassTabBar
+import com.abcoding.liquidglass.LiquidTab
+import com.abcoding.liquidglass.LiquidTabBarStyle
+import com.abcoding.liquidglass.liquidGlassSource
+import com.abcoding.liquidglass.rememberLiquidGlassState
+import com.abcoding.liquidglass.supportsLiquidGlassNav
 
-private val CoralAccent   = Color(0xFFFF5E62)
-private val PurpleAccent  = Color(0xFFAB5CF7)
+/**
+ * How much room the bottom bar takes over the content: its height plus its gap off
+ * the screen edge.
+ *
+ * The content draws *behind* the bar so the glass has something to show through it,
+ * which means a scrolling list has to pad its end by this much or its last item can
+ * never be scrolled out from under the bar.
+ */
+val LocalBottomBarClearance = compositionLocalOf { 0.dp }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+/**
+ * The library's defaults are its iOS measurements — bar height, side margins, glyph
+ * and label sizes. Two things differ:
+ *  - No ring around each glyph: inside it a Material icon draws at 62% of its size,
+ *    while the stock iOS bar draws its symbols at full size.
+ *  - The selected tab is its glyph alone, centred in the pill; the other tabs keep
+ *    their captions. That difference, with the pill, is what marks the active tab.
+ */
+private val TabBarStyle = LiquidTabBarStyle(circledIcons = false, showSelectedLabel = false)
+
+/**
+ * The least the bar floats off the screen edge. With gesture navigation iOS lets the
+ * home indicator sit in this gap; a button-navigation inset is taller than this and
+ * is cleared in full.
+ */
+private val MinBarBottomGap = 16.dp
+
 @Composable
 fun StandardScaffold(
-    navController: NavController,
+    navController: NavHostController,
     modifier: Modifier = Modifier,
     showBottomBar: Boolean = true,
-    bottomNavItems: List<BottomNavItem> = listOf(
-        BottomNavItem(
-            route = Screen.MainFeedScreen.route,
-            icon = Icons.Outlined.Home,
-            contentDescription = "Home"
-        ),
-        BottomNavItem(
-            route = Screen.SearchScreen.route,
-            icon = Icons.Outlined.Search,
-            contentDescription = "Search"
-        ),
-        BottomNavItem(
-            route = Screen.CreatePostScreen.route,
-            icon = Icons.Outlined.AddBox,
-            contentDescription = "Make Post"
-        ),
-        BottomNavItem(
-            route = Screen.ActivityScreen.route,
-            icon = Icons.Outlined.Notifications,
-            contentDescription = "Activity"
-        ),
-        BottomNavItem(
-            route = Screen.ProfileScreen.route,
-            icon = Icons.Outlined.Person,
-            contentDescription = "Profile"
-        ),
-    ),
+    bottomNavItems: List<BottomNavItem> = defaultBottomNavItems(),
     content: @Composable () -> Unit,
 ) {
-    val hazeState = remember { HazeState() }
-    val isDark = isSystemInDarkTheme()
-    val tintColor = if (isDark) Color.Black.copy(alpha = 0.4f) else Color.White.copy(alpha = 0.4f)
-    val bgColor = if (isDark) Color.Black else Color.White
+    val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = currentBackStackEntry?.destination?.route
+
+    // A screen that shows the bar without being a tab (Chat) keeps the pill on the
+    // tab the user came from, rather than snapping it to Home.
+    val matchedIndex = bottomNavItems.indexOfFirst { it.route == currentRoute }
+    var lastTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(matchedIndex) {
+        if (matchedIndex >= 0) lastTabIndex = matchedIndex
+    }
+    val selectedIndex = if (matchedIndex >= 0) matchedIndex else lastTabIndex
+
+    val tabs = remember(bottomNavItems) {
+        bottomNavItems.map { item ->
+            LiquidTab(
+                label = item.label,
+                icon = item.icon,
+                badge = item.alertCount,
+                contentDescription = item.contentDescription ?: item.label,
+            )
+        }
+    }
+
+    // Recording the backdrop copies the whole screen into an offscreen layer on every
+    // frame it draws, and that — not the bar — is the expensive part. Below
+    // supportsLiquidGlassNav (Android 11) nothing is recorded and the bar draws its
+    // own fill. The swell is gated separately and stays on everywhere: below API 33
+    // it is a resized capsule with no shader and no backdrop, cheap on any device,
+    // and it is what makes the selection visibly grow and travel between tabs.
+    val glass = rememberLiquidGlassState()
+    val useGlass = supportsLiquidGlassNav
+
 
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                GlobalFloatingHUD(
-                    navController = navController,
-                    items = bottomNavItems,
-                    hazeState = hazeState
+                LiquidGlassTabBar(
+                    tabs = tabs,
+                    selectedIndex = selectedIndex,
+                    onSelect = { index ->
+                        val route = bottomNavItems[index].route
+                        if (route != currentRoute) navController.navigateToTab(route)
+                    },
+                    glass = glass.takeIf { useGlass },
+                    style = TabBarStyle,
+                    enableTouchMorph = true,
+                    modifier = Modifier.windowInsetsPadding(
+                        WindowInsets.navigationBars.union(WindowInsets(bottom = MinBarBottomGap)),
+                    ),
                 )
             }
         },
-        modifier = modifier
-    ) {
-        Box(
-            modifier = Modifier.haze(
-                state = hazeState,
-                backgroundColor = bgColor,
-                tint = tintColor,
-                blurRadius = 40.dp,
-                noiseFactor = 0.05f
-            )
+        modifier = modifier,
+    ) { innerPadding ->
+        CompositionLocalProvider(
+            LocalBottomBarClearance provides innerPadding.calculateBottomPadding(),
         ) {
-            content()
-        }
-    }
-}
-
-@Composable
-private fun GlobalFloatingHUD(navController: NavController, items: List<BottomNavItem>, hazeState: HazeState, modifier: Modifier = Modifier) {
-    val isDark = isSystemInDarkTheme()
-    
-    // Dynamic theme colors for the HUD
-    val hudBorder = if (isDark) Color(0x26FFFFFF) else Color(0x26000000)
-    val glassText = if (isDark) Color(0xFFEEEEF4) else Color(0xFF111111)
-    
-    val tintColor = if (isDark) Color.Black.copy(alpha = 0.4f) else Color.White.copy(alpha = 0.4f)
-
-    Box(
-        modifier = modifier
-            .padding(horizontal = 20.dp, vertical = 20.dp)
-            .fillMaxWidth()
-            .height(66.dp)
-            .clip(RoundedCornerShape(33.dp))
-            .hazeChild(
-                state = hazeState,
-                shape = RoundedCornerShape(33.dp)
-            )
-            .border(1.dp, hudBorder, RoundedCornerShape(33.dp))
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp)
-                .align(Alignment.Center),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            items.forEach { item ->
-                val isSelected = item.route == navController.currentDestination?.route
-
-                if (item.route == Screen.CreatePostScreen.route) {
-                    // Center create button — gradient accent pill
-                    Box(
-                        modifier = Modifier
-                            .size(50.dp)
-                            .background(
-                                Brush.linearGradient(listOf(CoralAccent, PurpleAccent)),
-                                RoundedCornerShape(16.dp)
-                            )
-                            .clickable {
-                                if (!isSelected) {
-                                    navController.navigate(item.route)
-                                }
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(26.dp))
-                    }
-                } else {
-                    HUDNavIcon(
-                        icon = item.icon ?: Icons.Outlined.Home,
-                        tint = if (isSelected) CoralAccent else glassText.copy(alpha = if (isDark) 0.45f else 0.65f),
-                        active = isSelected,
-                        onClick = {
-                            if (!isSelected) {
-                                navController.navigate(item.route)
-                            }
-                        }
-                    )
-                }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(if (useGlass) Modifier.liquidGlassSource(glass) else Modifier)
+                    .statusBarsPadding(),
+            ) {
+                content()
             }
         }
     }
 }
 
 @Composable
-private fun HUDNavIcon(
-    icon: ImageVector,
-    tint: Color,
-    active: Boolean = false,
-    onClick: () -> Unit = {}
-) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onClick() }) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.height(3.dp))
-        Box(
-            Modifier
-                .size(4.dp)
-                .background(
-                    if (active) CoralAccent else Color.Transparent, CircleShape
-                )
-        )
-    }
-}
+private fun defaultBottomNavItems(): List<BottomNavItem> = listOf(
+    BottomNavItem(
+        route = Screen.MainFeedScreen.route,
+        label = stringResource(R.string.home),
+        icon = Icons.Outlined.Home,
+    ),
+    BottomNavItem(
+        route = Screen.SearchScreen.route,
+        label = stringResource(R.string.tab_search),
+        icon = Icons.Outlined.Search,
+    ),
+    BottomNavItem(
+        route = Screen.CreatePostScreen.route,
+        label = stringResource(R.string.tab_create),
+        icon = Icons.Outlined.AddBox,
+        contentDescription = stringResource(R.string.make_post),
+    ),
+    BottomNavItem(
+        route = Screen.ProfileScreen.route,
+        label = stringResource(R.string.profile),
+        icon = Icons.Outlined.Person,
+    ),
+)

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.abcoding.connect.presentation.components.LocalBottomBarClearance
 import com.abcoding.connect.presentation.components.StandardToolbar
 import com.abcoding.connect.R
 import com.abcoding.connect.domain.models.User
@@ -75,7 +76,8 @@ fun SearchScreen(
 
             Spacer(modifier = Modifier.height(SpaceSmall))
             LazyColumn(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = LocalBottomBarClearance.current),
             ) {
                 items(10) {
                     UserProfileItem(

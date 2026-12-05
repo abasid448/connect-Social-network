@@ -1,9 +1,13 @@
 package com.abcoding.connect.presentation.util
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -23,6 +27,42 @@ import com.abcoding.connect.presentation.register.RegisterScreen
 import com.abcoding.connect.presentation.search.SearchScreen
 import com.abcoding.connect.presentation.splash.SplashScreen
 
+/** The destinations the bottom bar switches between. */
+private val TabRoutes = setOf(
+    Screen.MainFeedScreen.route,
+    Screen.SearchScreen.route,
+    Screen.CreatePostScreen.route,
+    Screen.ProfileScreen.route,
+)
+
+private val NavBackStackEntry.isTab: Boolean
+    get() = destination.route in TabRoutes
+
+/**
+ * Selects a bottom-bar tab the way a tab bar should: switching never stacks a new
+ * entry on the last tab, and each tab gets its own state back when re-selected.
+ *
+ * Anchored on the home tab, not the graph's start destination: the graph starts at
+ * Login, which stays at the bottom of the stack, so popping to it would drop the
+ * user out of the app.
+ */
+fun NavController.navigateToTab(route: String) {
+    navigate(route) {
+        popUpTo(Screen.MainFeedScreen.route) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+// Tab to tab is instant, as on iOS — and the default crossfade would keep both
+// screens composed and drawing for its whole 700ms. Null hands every other
+// transition back to the NavHost default, so pushes and pops are unchanged.
+private val tabEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition? =
+    { if (initialState.isTab) EnterTransition.None else null }
+
+private val tabExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition? =
+    { if (targetState.isTab) ExitTransition.None else null }
+
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun Navigation(navController: NavHostController){
@@ -40,7 +80,7 @@ fun Navigation(navController: NavHostController){
         composable(Screen.RegisterScreen.route){
             RegisterScreen(navController = navController)
         }
-        composable(Screen.MainFeedScreen.route){
+        composable(Screen.MainFeedScreen.route, enterTransition = tabEnter, exitTransition = tabExit){
             MainFeedScreen(navController = navController)
         }
         composable(Screen.ChatScreen.route){
@@ -49,16 +89,16 @@ fun Navigation(navController: NavHostController){
         composable(Screen.ActivityScreen.route){
             ActivityScreen(navController = navController)
         }
-        composable(Screen.ProfileScreen.route){
+        composable(Screen.ProfileScreen.route, enterTransition = tabEnter, exitTransition = tabExit){
             ProfileScreen(navController = navController)
         }
         composable(Screen.EditProfileScreen.route){
             EditProfileScreen(navController = navController)
         }
-        composable(Screen.CreatePostScreen.route){
+        composable(Screen.CreatePostScreen.route, enterTransition = tabEnter, exitTransition = tabExit){
            CreatePostScreen(navController = navController)
         }
-        composable(Screen.SearchScreen.route){
+        composable(Screen.SearchScreen.route, enterTransition = tabEnter, exitTransition = tabExit){
             SearchScreen(navController = navController)
         }
 

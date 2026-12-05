@@ -14,3 +14,7 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Connect"
 include ':app'
+include ':liquidglass'
+// Built from the LiquidGlass repository that sits beside this one, never from a copy
+// kept in this tree — a copy drifts from the library it came from.
+project(':liquidglass').projectDir = new File(settingsDir, '../LiquidGlass/liquidglass')

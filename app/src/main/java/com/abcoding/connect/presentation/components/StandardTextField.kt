@@ -134,7 +134,7 @@ fun StandardTextField(
                 }
 
             },
-            colors = TextFieldDefaults.textFieldColors(
+            colors = TextFieldDefaults.colors(
                 unfocusedIndicatorColor = Color.Transparent,
                 focusedIndicatorColor = Color.Transparent,
                 focusedLabelColor = MaterialTheme.colorScheme.inversePrimary,

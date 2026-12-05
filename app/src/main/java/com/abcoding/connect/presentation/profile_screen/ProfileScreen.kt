@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -38,6 +39,7 @@ import androidx.navigation.compose.rememberNavController
 import com.abcoding.connect.R
 import com.abcoding.connect.domain.models.User
 import com.abcoding.connect.domain.models.Post
+import com.abcoding.connect.presentation.components.LocalBottomBarClearance
 import com.abcoding.connect.presentation.components.Post
 import com.abcoding.connect.presentation.profile_screen.components.BannerSection
 import com.abcoding.connect.presentation.profile_screen.components.ProfileHeaderSection
@@ -101,7 +103,8 @@ fun ProfileScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize(),
-            state = lazyListState
+            state = lazyListState,
+            contentPadding = PaddingValues(bottom = LocalBottomBarClearance.current),
         ) {
             item {
                 Spacer(modifier = Modifier.height(

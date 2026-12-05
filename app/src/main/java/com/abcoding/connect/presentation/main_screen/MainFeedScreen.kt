@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.abcoding.connect.R
 import com.abcoding.connect.domain.models.Post
+import com.abcoding.connect.presentation.components.LocalBottomBarClearance
+import com.abcoding.connect.presentation.ui.theme.SpaceMedium
 import com.abcoding.connect.presentation.util.Screen
 
 private val AccentColor = Color(0xFFFF5E62)
@@ -119,13 +121,20 @@ fun MainFeedScreen(navController: NavController) {
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-1).sp
                 )
-                Icon(Icons.Outlined.FavoriteBorder, null, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(26.dp))
+                Icon(
+                    Icons.Outlined.FavoriteBorder,
+                    null,
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier
+                        .size(26.dp)
+                        .clickable { navController.navigate(Screen.ActivityScreen.route) }
+                )
             }
         }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 104.dp)
+            contentPadding = PaddingValues(bottom = LocalBottomBarClearance.current + SpaceMedium)
         ) {
             // Circular Story Rings
         item {

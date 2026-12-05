@@ -66,13 +66,13 @@ fun StandardTextFieldSmall(
                 keyboardType = keyboardType
             ),
             singleLine = true,
-            colors = TextFieldDefaults.textFieldColors(
+            colors = TextFieldDefaults.colors(
                 unfocusedIndicatorColor = Color.Transparent,
                 focusedIndicatorColor = Color.Transparent,
                 focusedLabelColor = MaterialTheme.colorScheme.inversePrimary,
                 cursorColor = MaterialTheme.colorScheme.inversePrimary,
-                containerColor = MaterialTheme.colorScheme.surfaceTint,
-
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceTint,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceTint,
             ),
             modifier = Modifier
                 .fillMaxWidth()

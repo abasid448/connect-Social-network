@@ -3,6 +3,7 @@ package com.abcoding.connect.presentation
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +28,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             ConnectTheme {
                 // A surface container using the 'background' color from the theme
@@ -39,10 +41,11 @@ class MainActivity : ComponentActivity() {
                     StandardScaffold(
                         navController = navController,
                         showBottomBar = navBackStackEntry?.destination?.route in listOf(
-                            Screen. MainFeedScreen.route,
-                            Screen.ChatScreen.route,
-                            Screen.ActivityScreen.route,
+                            Screen.MainFeedScreen.route,
+                            Screen.SearchScreen.route,
+                            Screen.CreatePostScreen.route,
                             Screen.ProfileScreen.route,
+                            Screen.ChatScreen.route,
                         ),
                         modifier = Modifier.fillMaxSize()
 
