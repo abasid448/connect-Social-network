@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -28,7 +29,7 @@ import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.outlined.Comment
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Send
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,9 +42,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -52,15 +55,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.abcoding.connect.R
 import com.abcoding.connect.domain.models.Post
 import com.abcoding.connect.presentation.components.LocalBottomBarClearance
+import com.abcoding.connect.presentation.ui.theme.ConnectTheme
 import com.abcoding.connect.presentation.ui.theme.SpaceMedium
+import com.abcoding.connect.presentation.ui.theme.WordmarkStyle
 import com.abcoding.connect.presentation.util.Screen
-
-private val AccentColor = Color(0xFFFF5E62)
 
 private data class FeedCard(
     val post: Post,
@@ -101,11 +103,13 @@ fun MainFeedScreen(navController: NavController) {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Sticky Header (Includes status bar space and top bar)
+        // Sticky header. Its background runs up behind the status bar and only the row
+        // is inset, so the status bar is a continuation of the header.
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.background)
+                .statusBarsPadding()
         ) {
             Row(
                 modifier = Modifier
@@ -115,11 +119,9 @@ fun MainFeedScreen(navController: NavController) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Connect",
+                    text = stringResource(id = R.string.app_name),
                     color = MaterialTheme.colorScheme.onBackground,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-1).sp
+                    style = WordmarkStyle,
                 )
                 Icon(
                     Icons.Outlined.FavoriteBorder,
@@ -146,7 +148,6 @@ fun MainFeedScreen(navController: NavController) {
                     StoryCircle(story)
                 }
             }
-            Divider(color = MaterialTheme.colorScheme.surfaceVariant, thickness = 1.dp)
         }
 
         // Standard Edge-to-Edge Feed
@@ -172,9 +173,9 @@ fun MainFeedScreen(navController: NavController) {
 private fun StoryCircle(story: StoryData) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         val ringBrush = if (story.hasUnseen) {
-            Brush.linearGradient(listOf(Color(0xFFFEDA75), Color(0xFFFA7E1E), Color(0xFFD62976), Color(0xFF962FBF), Color(0xFF4F5BD5)))
+            Brush.linearGradient(ConnectTheme.colors.storyRingUnseen)
         } else {
-            Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.surfaceVariant))
+            SolidColor(ConnectTheme.colors.storyRingSeen)
         }
 
         Box(
@@ -197,7 +198,7 @@ private fun StoryCircle(story: StoryData) {
         Text(
             text = story.name,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.width(74.dp)
@@ -236,7 +237,11 @@ private fun EditorialPostCard(
             )
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(card.post.username, color = MaterialTheme.colorScheme.onBackground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    text = card.post.username,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.titleSmall,
+                )
             }
             Icon(Icons.Default.MoreHoriz, null, tint = MaterialTheme.colorScheme.onBackground)
         }
@@ -267,7 +272,7 @@ private fun EditorialPostCard(
                 Icon(
                     imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                     contentDescription = null,
-                    tint = if (isLiked) AccentColor else MaterialTheme.colorScheme.onBackground,
+                    tint = if (isLiked) ConnectTheme.colors.like else MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -292,16 +297,16 @@ private fun EditorialPostCard(
 
         // Likes & Caption
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+            val likeCount = if (isLiked) card.post.likeCount + 1 else card.post.likeCount
             Text(
-                text = "${if (isLiked) card.post.likeCount + 1 else card.post.likeCount} likes",
+                text = pluralStringResource(id = R.plurals.x_likes, count = likeCount, likeCount),
                 color = MaterialTheme.colorScheme.onBackground,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleSmall,
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)) {
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)) {
                         append(card.post.username)
                     }
                     append("  ")
@@ -309,22 +314,25 @@ private fun EditorialPostCard(
                         append(card.post.description)
                     }
                 },
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "View all ${card.post.commentCount} comments",
+                text = pluralStringResource(
+                    id = R.plurals.view_all_x_comments,
+                    count = card.post.commentCount,
+                    card.post.commentCount,
+                ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 14.sp
+                style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = card.timeAgo,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp
+                style = MaterialTheme.typography.bodySmall,
             )
         }
         

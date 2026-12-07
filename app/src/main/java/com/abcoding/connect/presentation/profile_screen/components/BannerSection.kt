@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.IconButton
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.abcoding.connect.R
+import com.abcoding.connect.presentation.ui.theme.ConnectTheme
 import com.abcoding.connect.presentation.ui.theme.SpaceMedium
 import com.abcoding.connect.presentation.ui.theme.SpaceSmall
 import com.abcoding.connect.presentation.util.toPx
@@ -32,6 +33,11 @@ fun BannerSection(
     modifier: Modifier = Modifier,
     imageModifier: Modifier = Modifier,
     iconSize: Dp = 35.dp,
+    /**
+     * How much of the banner's top sits behind the status bar. A scrim this tall, plus
+     * as much again to fade out, keeps the status-bar icons readable over the photo.
+     */
+    topInset: Dp = 0.dp,
     leftIconModifier: Modifier = Modifier,
     rightIconModifier: Modifier = Modifier,
     onIconGroupWidthChange: (Int) -> Unit = {},
@@ -49,15 +55,25 @@ fun BannerSection(
             modifier = imageModifier
                 .fillMaxSize()
         )
+        val scrim = ConnectTheme.colors.mediaScrim
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .then(
+                    // A zero-length gradient would paint the scrim over the whole banner,
+                    // and the inset can still be zero on the first frame.
+                    if (topInset > 0.dp) {
+                        Modifier.background(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(scrim, Color.Transparent),
+                                endY = topInset.toPx() * 2f
+                            )
+                        )
+                    } else Modifier
+                )
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            Color.Black
-                        ),
+                        colors = listOf(Color.Transparent, scrim),
                         startY = constraints.maxHeight - iconSize.toPx() * 2f
                     )
                 )
@@ -71,7 +87,7 @@ fun BannerSection(
             Spacer(modifier = Modifier.width(SpaceSmall))
             Image(
                 painter = painterResource(id = R.drawable.ic_js_logo),
-                contentDescription = "Javscript",
+                contentDescription = "JavaScript",
                 modifier = Modifier.height(iconSize)
             )
             Spacer(modifier = Modifier.width(SpaceMedium))

@@ -31,36 +31,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.automirrored.filled.Send
 import coil.compose.rememberImagePainter
 import com.abcoding.connect.R
 import com.abcoding.connect.domain.models.Post
-import com.abcoding.connect.presentation.ui.theme.HintGray
+import com.abcoding.connect.presentation.ui.theme.ConnectTheme
 import com.abcoding.connect.presentation.ui.theme.ProfilePictureSizeExtraSmall
 import com.abcoding.connect.presentation.ui.theme.ProfilePictureSizeExtraSmallplus
 import com.abcoding.connect.presentation.ui.theme.ProfilePictureSizeMedium
 import com.abcoding.connect.presentation.ui.theme.SpaceMedium
 import com.abcoding.connect.presentation.ui.theme.SpaceSmall
-import com.abcoding.connect.presentation.ui.theme.md_theme_light_inversePrimary
-import com.abcoding.connect.presentation.ui.theme.md_theme_light_onSecondary
-import com.abcoding.connect.presentation.ui.theme.md_theme_light_scrim
-import com.abcoding.connect.presentation.ui.theme.md_theme_light_secondary
-import com.abcoding.connect.presentation.ui.theme.md_theme_light_shadow
 import com.abcoding.connect.presentation.util.Constants
 
 @Composable
@@ -104,7 +96,7 @@ fun Post(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "abdul_bazzi",
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.clickable(onClick = {  })
             )
         }
@@ -150,40 +142,34 @@ fun Post(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = stringResource(
-                    id = R.string.liked_by_x_people,
+                text = pluralStringResource(
+                    id = R.plurals.liked_by_x_people,
+                    count = post.likeCount,
                     post.likeCount
                 ),
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = stringResource(
-                    id = R.string.x_comments,
+                text = pluralStringResource(
+                    id = R.plurals.x_comments,
+                    count = post.commentCount,
                     post.commentCount
                 ),
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.titleMedium
             )
         }
 
         // Post Content
         Spacer(modifier = Modifier.height(SpaceSmall))
+                val readMore = stringResource(id = R.string.read_more)
+                val readMoreColor = MaterialTheme.colorScheme.onSurfaceVariant
                 Text(
                     text = buildAnnotatedString {
                         append(post.description)
-                        withStyle(
-                            SpanStyle(
-                                color = HintGray,
-                            )
-                        ) {
-                            append(
-                                LocalContext.current.getString(
-                                    R.string.read_more
-                                )
-                            )
+                        // Without the space the link ran into the text: "voluptua...Read more".
+                        append(" ")
+                        withStyle(SpanStyle(color = readMoreColor)) {
+                            append(readMore)
                         }
                     },
                     style = MaterialTheme.typography.bodyMedium,
@@ -218,9 +204,9 @@ fun ActionButtons(
                     Icons.Outlined.FavoriteBorder
                 },
                 tint = if (isLiked) {
-                    Color.Red
+                    ConnectTheme.colors.like
                 } else {
-                    MaterialTheme.colorScheme.tertiaryContainer
+                    MaterialTheme.colorScheme.onBackground
                 },
                 contentDescription = if (isLiked) {
                     stringResource(id = R.string.unlike)
@@ -239,7 +225,7 @@ fun ActionButtons(
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.Comment,
                 contentDescription = stringResource(id = R.string.comment),
-                tint = MaterialTheme.colorScheme.tertiaryContainer
+                tint = MaterialTheme.colorScheme.onBackground
 
             )
         }
@@ -254,7 +240,7 @@ fun ActionButtons(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.Send,
                 contentDescription = stringResource(id = R.string.share),
-                tint = MaterialTheme.colorScheme.tertiaryContainer
+                tint = MaterialTheme.colorScheme.onBackground
             )
         }
     }

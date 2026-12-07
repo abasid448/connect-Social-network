@@ -50,11 +50,7 @@ fun CreatePostScreen(
             navController = navController,
             showBackArrow = true,
             title = {
-                androidx.compose.material.Text(
-                    text = stringResource(id = R.string.create_a_new_post),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+                Text(text = stringResource(id = R.string.create_a_new_post))
             }
         )
         Column(
@@ -68,7 +64,7 @@ fun CreatePostScreen(
                     .fillMaxWidth()
                     .border(
                         width = 1.dp,
-                        color = MaterialTheme.colorScheme.inversePrimary,
+                        color = MaterialTheme.colorScheme.outline,
                         shape = MaterialTheme.shapes.medium
                     )
                     .clickable {
@@ -79,7 +75,7 @@ fun CreatePostScreen(
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription = stringResource(id = R.string.choose_image),
-                    tint = MaterialTheme.colorScheme.onBackground
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(modifier = Modifier.height(SpaceMedium))
@@ -101,12 +97,8 @@ fun CreatePostScreen(
             Button(
                 onClick = { /*TODO*/ },
                 modifier = Modifier.align(Alignment.End),
-                colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.inversePrimary)
             ) {
-                Text(
-                    text = stringResource(id = R.string.post),
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
+                Text(text = stringResource(id = R.string.post))
                 Spacer(modifier = Modifier.width(SpaceSmall))
                 Icon(imageVector = Icons.Default.Send, contentDescription = null)
             }

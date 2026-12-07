@@ -19,7 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.abcoding.connect.R
 import com.abcoding.connect.domain.models.Activity
 import com.abcoding.connect.domain.models.util.ActivityAction
@@ -63,7 +62,7 @@ fun ActivityItem(
             }
             Text(
                 text = buildAnnotatedString {
-                    val boldStyle = SpanStyle(fontWeight = FontWeight.Bold)
+                    val boldStyle = SpanStyle(fontWeight = FontWeight.SemiBold)
                     withStyle(boldStyle) {
                         append(activity.username)
                     }
@@ -73,13 +72,14 @@ fun ActivityItem(
                     }
 
 
-                }
+                },
+                style = MaterialTheme.typography.bodyMedium,
             )
             Text(
                 text = activity.formattedTime,
                 textAlign = TextAlign.Right,
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onBackground
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
         }

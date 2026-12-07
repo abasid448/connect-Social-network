@@ -17,8 +17,23 @@
     <string name="comment">Comment</string>
     <string name="share">Share</string>
     <string name="read_more">Read more</string>
-    <string name="liked_by_x_people">Liked by %d people</string>
-    <string name="x_comments">%d comments</string>
+    <!-- Counts are plurals: "Liked by 1 people" and "1 comments" read as typos. -->
+    <plurals name="liked_by_x_people">
+        <item quantity="one">Liked by %d person</item>
+        <item quantity="other">Liked by %d people</item>
+    </plurals>
+    <plurals name="x_comments">
+        <item quantity="one">%d comment</item>
+        <item quantity="other">%d comments</item>
+    </plurals>
+    <plurals name="x_likes">
+        <item quantity="one">%d like</item>
+        <item quantity="other">%d likes</item>
+    </plurals>
+    <plurals name="view_all_x_comments">
+        <item quantity="one">View %d comment</item>
+        <item quantity="other">View all %d comments</item>
+    </plurals>
     <string name="home">Home</string>
     <string name="chat">Chat</string>
     <string name="activity">Activity</string>
@@ -49,7 +64,7 @@
     <string name="select_top_3_skills">Select your top 3 skills:</string>
     <string name="save_changes">Save changes</string>
     <string name="search_for_users">Search for users</string>
-    <string name="search">Search...</string>
+    <string name="search">Search…</string>
     <string name="create_a_new_post">Create a new post</string>
     <string name="create_post">Create post</string>
     <string name="choose_image">Choose image</string>
@@ -60,5 +75,6 @@
     <string name="this_field_cant_be_empty">This field can\'t be empty</string>
     <string name="not_a_valid_email">This is not a valid email</string>
     <string name="input_too_short">The minimum length is %d</string>
+    <string name="person_list">Person list</string>
     <string name="invalid_password">The password needs to contain at least one uppercase letter and one number</string>
 </resources>

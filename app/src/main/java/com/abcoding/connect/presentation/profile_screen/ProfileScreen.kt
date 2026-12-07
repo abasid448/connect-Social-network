@@ -5,10 +5,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -46,6 +49,7 @@ import com.abcoding.connect.presentation.profile_screen.components.ProfileHeader
 import com.abcoding.connect.presentation.ui.theme.ProfilePictureSizeLarge
 import com.abcoding.connect.presentation.ui.theme.SpaceMedium
 import com.abcoding.connect.presentation.ui.theme.SpaceSmall
+import com.abcoding.connect.presentation.ui.theme.StatusBarIconsOverMedia
 import com.abcoding.connect.presentation.util.Screen
 import com.abcoding.connect.presentation.util.toPx
 
@@ -62,18 +66,25 @@ fun ProfileScreen(
         (LocalConfiguration.current.screenWidthDp.dp.toPx() / 4f -
                 (profilePictureSize / 4f).toPx() -
                 SpaceSmall.toPx()) / 2f
+    // The banner runs up behind the status bar, so the status bar is the photo rather
+    // than a strip of background above it. It grows by the status bar's height, expanded
+    // and collapsed alike; the picture and the icons are placed against the part below
+    // the status bar, so their offsets keep using the bar's own height.
+    StatusBarIconsOverMedia()
+    val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val iconSizeExpanded = 35.dp
-    val toolbarHeightCollapsed = 75.dp
+    val collapsedBarHeight = 75.dp
+    val toolbarHeightCollapsed = collapsedBarHeight + statusBarHeight
     val imageCollapsedOffsetY = remember {
-        (toolbarHeightCollapsed - profilePictureSize / 2f) / 2f
+        (collapsedBarHeight - profilePictureSize / 2f) / 2f
     }
     val iconCollapsedOffsetY = remember {
-        (toolbarHeightCollapsed - iconSizeExpanded) / 2f
+        (collapsedBarHeight - iconSizeExpanded) / 2f
     }
-    val bannerHeight = (LocalConfiguration.current.screenWidthDp / 2.5f).dp
-    val toolbarHeightExpanded = remember {
-        bannerHeight + profilePictureSize
-    }
+    val bannerHeight = (LocalConfiguration.current.screenWidthDp / 2.5f).dp + statusBarHeight
+    // Not remembered: the status-bar inset can still be zero on the first frame.
+    val toolbarHeightExpanded = bannerHeight + profilePictureSize
+    // The status bar's height cancels out of this, so it is safe to keep.
     val maxOffset = remember {
         toolbarHeightExpanded - toolbarHeightCollapsed
     }
@@ -116,8 +127,8 @@ fun ProfileScreen(
                     user = User(
                         profilePictureUrl = "",
                         username = "Abdul Basid",
-                        description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed\n" +
-                                "diam nonumy eirmod tempor invidunt ut labore et dolore \n" +
+                        description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed " +
+                                "diam nonumy eirmod tempor invidunt ut labore et dolore " +
                                 "magna aliquyam erat, sed diam voluptua",
                         followerCount = 234,
                         followingCount = 534,
@@ -135,8 +146,8 @@ fun ProfileScreen(
                         username = "Abdul Basid",
                         imageUrl = "",
                         profilePictureUrl = "",
-                        description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed\n" +
-                                "diam nonumy eirmod tempor invidunt ut labore et dolore \n" +
+                        description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed " +
+                                "diam nonumy eirmod tempor invidunt ut labore et dolore " +
                                 "magna aliquyam erat, sed diam voluptua...",
                         likeCount = 17,
                         commentCount = 7,
@@ -153,6 +164,7 @@ fun ProfileScreen(
                 .align(Alignment.TopCenter)
         ) {
             BannerSection(
+                topInset = statusBarHeight,
                 modifier = Modifier
                     .height(
                         (bannerHeight * toolbarState.expandedRatio).coerceIn(

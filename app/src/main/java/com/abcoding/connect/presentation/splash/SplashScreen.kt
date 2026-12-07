@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -62,7 +63,7 @@ fun SplashScreen(
     ) {
         Image(
             painter = painterResource(id = R.drawable.crop),
-            contentDescription = "LOGO",
+            contentDescription = stringResource(id = R.string.app_name),
             modifier = Modifier.scale(scale.value)
         )
     }

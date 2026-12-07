@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Description
@@ -70,16 +70,11 @@ fun EditProfileScreen(
                     Icon(
                         imageVector = Icons.Default.Check,
                         contentDescription = stringResource(id = R.string.save_changes),
-                        tint = MaterialTheme.colorScheme.onBackground
                     )
                 }
             },
             title = {
-                androidx.compose.material.Text(
-                    text = stringResource(id = R.string.edit_your_profile),
-                    fontWeight = FontWeight.Bold,
-                    color = androidx.compose.material.MaterialTheme.colors.onBackground
-                )
+                Text(text = stringResource(id = R.string.edit_your_profile))
             }
         )
         Column(
@@ -172,7 +167,7 @@ fun EditProfileScreen(
                 Spacer(modifier = Modifier.height(SpaceMedium))
                 Text(
                     text = stringResource(id = R.string.select_top_3_skills),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.align(CenterHorizontally)
                 )

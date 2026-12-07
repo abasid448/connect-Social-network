@@ -1,110 +1,180 @@
 package com.abcoding.connect.presentation.ui.theme
 
 import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.Color.Companion.DarkGray
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-
+// Every role is set, in both schemes. A role left out falls back to Material's baseline
+// purple, which then turns up in whichever component happens to read it.
 private val LightColors = lightColorScheme(
-    primary = md_theme_light_onPrimary,
-    onPrimary = md_theme_light_onPrimary,
-    primaryContainer = md_theme_light_primaryContainer,
-    onPrimaryContainer = md_theme_light_onPrimaryContainer,
-    secondary = md_theme_light_secondary,
-    onSecondary = md_theme_light_onSecondary,
-    secondaryContainer = md_theme_light_secondaryContainer,
-    onSecondaryContainer = md_theme_light_onSecondaryContainer,
-    tertiary = md_theme_light_onSecondary,
-    onTertiary = md_theme_light_onTertiary,
-    tertiaryContainer = md_theme_light_shadow,
-    onTertiaryContainer = md_theme_light_onTertiaryContainer,
-    error = md_theme_light_error,
-    errorContainer = md_theme_light_errorContainer,
-    onError = md_theme_light_onError,
-    onErrorContainer = md_theme_light_onErrorContainer,
-    background = md_theme_light_background,
-    onBackground = md_theme_light_onBackground,
-    surface = md_theme_light_surface,
-    onSurface = md_theme_light_onSurface,
-    surfaceVariant = md_theme_light_surfaceVariant,
-    onSurfaceVariant = md_theme_light_onSurfaceVariant,
-    outline = md_theme_light_outline,
-    inverseOnSurface = md_theme_light_inverseOnSurface,
-    inverseSurface = md_theme_light_inverseSurface,
-    inversePrimary = md_theme_light_inversePrimary,
-    surfaceTint = md_theme_light_surfaceTint,
-
+    primary = LightPrimary,
+    onPrimary = LightOnPrimary,
+    primaryContainer = LightPrimaryContainer,
+    onPrimaryContainer = LightOnPrimaryContainer,
+    inversePrimary = LightInversePrimary,
+    secondary = LightSecondary,
+    onSecondary = LightOnSecondary,
+    secondaryContainer = LightSecondaryContainer,
+    onSecondaryContainer = LightOnSecondaryContainer,
+    tertiary = LightSecondary,
+    onTertiary = LightOnSecondary,
+    tertiaryContainer = LightSecondaryContainer,
+    onTertiaryContainer = LightOnSecondaryContainer,
+    background = LightBackground,
+    onBackground = LightOnBackground,
+    surface = LightSurface,
+    onSurface = LightOnSurface,
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = LightOnSurfaceVariant,
+    // Elevation tints surfaces toward surfaceTint. The surface colour itself keeps raised
+    // cards and sheets neutral instead of washing them teal.
+    surfaceTint = LightSurface,
+    inverseSurface = LightInverseSurface,
+    inverseOnSurface = LightInverseOnSurface,
+    error = LightError,
+    onError = LightOnError,
+    errorContainer = LightErrorContainer,
+    onErrorContainer = LightOnErrorContainer,
+    outline = LightOutline,
+    outlineVariant = LightOutlineVariant,
+    scrim = Scrim,
+    surfaceBright = LightSurface,
+    surfaceContainer = LightSurfaceContainer,
+    surfaceContainerHigh = LightSurfaceContainerHigh,
+    surfaceContainerHighest = LightSurfaceContainerHighest,
+    surfaceContainerLow = LightSurfaceContainerLow,
+    surfaceContainerLowest = LightSurfaceContainerLowest,
+    surfaceDim = LightSurfaceDim,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = md_theme_dark_surface,
-    background = md_theme_dark_surface,
-    onBackground = md_theme_dark_onBackground,
-    onPrimary = md_theme_dark_surface,
-    surface = md_theme_dark_scrim,
-    onSurface = md_theme_dark_surface,
-    primaryContainer = md_theme_dark_primaryContainer,
-    onPrimaryContainer = md_theme_dark_onPrimaryContainer,
-    secondary = md_theme_dark_secondary,
-    onSecondary = md_theme_dark_onSecondary,
-    secondaryContainer = md_theme_dark_secondaryContainer,
-    onSecondaryContainer = md_theme_dark_onSecondaryContainer,
-    tertiary = md_theme_dark_shadow,
-    onTertiary = md_theme_dark_onTertiary,
-    tertiaryContainer = md_theme_light_scrim,
-    onTertiaryContainer = md_theme_dark_onTertiaryContainer,
-    error = md_theme_dark_error,
-    errorContainer = md_theme_dark_errorContainer,
-    onError = md_theme_dark_onError,
-    onErrorContainer = md_theme_dark_onErrorContainer,
-    surfaceVariant = seed,
-    onSurfaceVariant = md_theme_dark_onSurfaceVariant,
-    outline = md_theme_dark_outline,
-    inverseOnSurface = md_theme_dark_inverseOnSurface,
-    inverseSurface = md_theme_dark_inverseSurface,
-    inversePrimary = md_theme_dark_inversePrimary,
-    surfaceTint = md_theme_dark_surfaceTint,
-
+    primary = DarkPrimary,
+    onPrimary = DarkOnPrimary,
+    primaryContainer = DarkPrimaryContainer,
+    onPrimaryContainer = DarkOnPrimaryContainer,
+    inversePrimary = DarkInversePrimary,
+    secondary = DarkSecondary,
+    onSecondary = DarkOnSecondary,
+    secondaryContainer = DarkSecondaryContainer,
+    onSecondaryContainer = DarkOnSecondaryContainer,
+    tertiary = DarkSecondary,
+    onTertiary = DarkOnSecondary,
+    tertiaryContainer = DarkSecondaryContainer,
+    onTertiaryContainer = DarkOnSecondaryContainer,
+    background = DarkBackground,
+    onBackground = DarkOnBackground,
+    surface = DarkSurface,
+    onSurface = DarkOnSurface,
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = DarkOnSurfaceVariant,
+    surfaceTint = DarkSurface,
+    inverseSurface = DarkInverseSurface,
+    inverseOnSurface = DarkInverseOnSurface,
+    error = DarkError,
+    onError = DarkOnError,
+    errorContainer = DarkErrorContainer,
+    onErrorContainer = DarkOnErrorContainer,
+    outline = DarkOutline,
+    outlineVariant = DarkOutlineVariant,
+    scrim = Scrim,
+    surfaceBright = DarkSurfaceBright,
+    surfaceContainer = DarkSurfaceContainer,
+    surfaceContainerHigh = DarkSurfaceContainerHigh,
+    surfaceContainerHighest = DarkSurfaceContainerHighest,
+    surfaceContainerLow = DarkSurfaceContainerLow,
+    surfaceContainerLowest = DarkSurfaceContainerLowest,
+    surfaceDim = DarkSurface,
 )
 
+/** The colours Connect needs that Material's scheme has no role for. */
+@Immutable
+data class ConnectColors(
+    val like: Color,
+    val storyRingUnseen: List<Color>,
+    val storyRingSeen: Color,
+    val mediaScrim: Color,
+)
+
+private val LightConnectColors = ConnectColors(
+    like = LikeCoral,
+    storyRingUnseen = StoryRingUnseen,
+    storyRingSeen = LightOutlineVariant,
+    mediaScrim = MediaScrim,
+)
+
+private val DarkConnectColors = LightConnectColors.copy(storyRingSeen = DarkOutlineVariant)
+
+private val LocalConnectColors = staticCompositionLocalOf { LightConnectColors }
+private val LocalUseDarkTheme = staticCompositionLocalOf { false }
+
+object ConnectTheme {
+    val colors: ConnectColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalConnectColors.current
+}
+
+/**
+ * The app's one palette on every device. Wallpaper (dynamic) colour is deliberately off:
+ * it replaced this whole scheme on Android 12+, so the app looked different on every
+ * phone and nothing matched the teal accent.
+ */
 @Composable
 fun ConnectTheme(
-useDarkTheme: Boolean = isSystemInDarkTheme(),
-content: @Composable () -> Unit
+    useDarkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
-    val colors = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            if (useDarkTheme) dynamicDarkColorScheme(context)
-            else dynamicLightColorScheme(context)
-        }
-        useDarkTheme -> DarkColors
-        else -> LightColors
-    }
-
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
+            // The bars are transparent (edge-to-edge), so the screen's own top colour runs
+            // up behind the status bar; only the icons need to contrast with it.
             val window = (view.context as Activity).window
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = useDarkTheme
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !useDarkTheme
+                isAppearanceLightNavigationBars = !useDarkTheme
+            }
         }
     }
 
-    MaterialTheme(
-        colorScheme = colors,
-        typography = typography,
-        shapes = Shapes,
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalConnectColors provides if (useDarkTheme) DarkConnectColors else LightConnectColors,
+        LocalUseDarkTheme provides useDarkTheme,
+    ) {
+        MaterialTheme(
+            colorScheme = if (useDarkTheme) DarkColors else LightColors,
+            typography = typography,
+            shapes = Shapes,
+            content = content,
+        )
+    }
+}
+
+/**
+ * Light status-bar icons for as long as the caller is on screen, for a screen whose top
+ * edge is a photo rather than the theme background. Restores the theme's icons on exit.
+ */
+@Composable
+fun StatusBarIconsOverMedia() {
+    val view = LocalView.current
+    val useDarkTheme = LocalUseDarkTheme.current
+    if (view.isInEditMode) return
+    DisposableEffect(view, useDarkTheme) {
+        val window = (view.context as Activity).window
+        val controller = WindowCompat.getInsetsController(window, view)
+        controller.isAppearanceLightStatusBars = false
+        onDispose { controller.isAppearanceLightStatusBars = !useDarkTheme }
+    }
 }

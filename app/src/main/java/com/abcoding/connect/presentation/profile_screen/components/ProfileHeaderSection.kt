@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +28,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.abcoding.connect.R
 import com.abcoding.connect.domain.models.User
 import com.abcoding.connect.presentation.ui.theme.ProfilePictureSizeLarge
@@ -63,9 +62,7 @@ fun ProfileHeaderSection(
         ) {
             Text(
                 text = user.username,
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontSize = 24.sp
-                ),
+                style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
             )
             if (isOwnProfile) {

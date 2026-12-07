@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,7 +33,7 @@ fun StandardTextFieldSmall(
     hint: String = "",
     maxLength: Int = 25,
     onValueChange: (String) -> Unit,
-    error: String = " ",
+    error: String = "",
     keyboardType: KeyboardType = KeyboardType.Text,
     singleLine: Boolean = true,
     maxLines: Int = 1,
@@ -49,7 +47,7 @@ fun StandardTextFieldSmall(
             .padding(end = SpaceMedium)
     ) {
         TextField(value = text,
-            shape = RoundedCornerShape(7.dp),
+            shape = MaterialTheme.shapes.small,
             onValueChange = {
                 if (it.length <= maxLength) {
                     onValueChange(it)
@@ -57,11 +55,9 @@ fun StandardTextFieldSmall(
             },
             maxLines = maxLines,
             placeholder = {
-                Text(
-                    text = hint, style = MaterialTheme.typography.labelSmall
-                )
+                Text(text = hint)
             },
-            isError = error != "",
+            isError = error.isNotBlank(),
             keyboardOptions = KeyboardOptions(
                 keyboardType = keyboardType
             ),
@@ -69,10 +65,15 @@ fun StandardTextFieldSmall(
             colors = TextFieldDefaults.colors(
                 unfocusedIndicatorColor = Color.Transparent,
                 focusedIndicatorColor = Color.Transparent,
-                focusedLabelColor = MaterialTheme.colorScheme.inversePrimary,
-                cursorColor = MaterialTheme.colorScheme.inversePrimary,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceTint,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceTint,
+                // The field is a rounded fill with no underline; an error is the red label
+                // and the message under it, not a line appearing beneath the corners.
+                errorIndicatorColor = Color.Transparent,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                cursorColor = MaterialTheme.colorScheme.primary,
+                // surfaceTint is the elevation-overlay role, not a fill; it happened to be
+                // grey before and is now the surface colour itself.
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             ),
             modifier = Modifier
                 .fillMaxWidth()

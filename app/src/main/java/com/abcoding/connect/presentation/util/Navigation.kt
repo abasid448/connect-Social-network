@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavBackStackEntry
@@ -63,7 +62,6 @@ private val tabEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> En
 private val tabExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition? =
     { if (targetState.isTab) ExitTransition.None else null }
 
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun Navigation(navController: NavHostController){
     NavHost(
@@ -108,11 +106,11 @@ fun Navigation(navController: NavHostController){
                     username = "Abdul Basid",
                     imageUrl = "",
                     profilePictureUrl = "",
-                    description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed" +
-                            " diam nonumy eirmod tempor invidunt ut labore et dolore \n  " +
-                            "agna aliquyam erat, sed diam voluptuaLorem ipsum dolor sit amet, consetetur sadipscing elitr, sed \n " +
-                            "diam nonumy eirmod tempor invidunt ut labore et dolore" +
-                            "magna aliquyam erat, sed diam voluptua",
+                    description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed " +
+                            "diam nonumy eirmod tempor invidunt ut labore et dolore magna " +
+                            "aliquyam erat, sed diam voluptua. Lorem ipsum dolor sit amet, " +
+                            "consetetur sadipscing elitr, sed diam nonumy eirmod tempor " +
+                            "invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.",
                     likeCount = 70,
                     commentCount = 17
                 )

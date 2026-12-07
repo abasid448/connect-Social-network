@@ -4,22 +4,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import com.abcoding.connect.R
 import com.abcoding.connect.domain.models.User
-import com.abcoding.connect.presentation.ui.theme.HintGray
 import com.abcoding.connect.presentation.ui.theme.SpaceLarge
-import com.abcoding.connect.presentation.ui.theme.md_theme_light_outlineVariant
-import com.abcoding.connect.presentation.ui.theme.md_theme_light_scrim
 
 @Composable
 fun ProfileStats(
@@ -48,23 +43,25 @@ fun ProfileStats(
             number = user.postCount,
             text = stringResource(id = R.string.posts)
         )
-        if (isOwnProfile) {
+        // Follow is for someone else's profile; the condition was inverted, which put an
+        // "Unfollow" button on the user's own profile.
+        if (!isOwnProfile) {
             Spacer(modifier = Modifier.width(SpaceLarge))
             Button(
                 onClick = onFollowClick,
-                colors = ButtonDefaults.buttonColors(
-                    backgroundColor = if (isFollowing) {
-                        md_theme_light_scrim
-                    } else MaterialTheme.colorScheme.inversePrimary
-                )
+                colors = if (isFollowing) {
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                } else {
+                    ButtonDefaults.buttonColors()
+                }
             ) {
                 Text(
                     text = if (isFollowing) {
                         stringResource(id = R.string.unfollow)
                     } else stringResource(id = R.string.follow),
-                    color = if (isFollowing) {
-                        Color.Black
-                    } else Color.White
                 )
             }
         }

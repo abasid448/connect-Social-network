@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Divider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,11 +38,8 @@ fun ActivityScreen(navController: NavController) {
         StandardToolbar(
             navController = navController,
             title = {
-                androidx.compose.material.Text(
-                    text = stringResource(id = R.string.your_feed),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+                // Was titled "Your feed" — a copy of the post screen's title.
+                Text(text = stringResource(id = R.string.your_activity))
             },
             modifier = Modifier.fillMaxWidth(),
             showBackArrow = true,

@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Theme.Connect" parent="android:Theme.Material.NoActionBar" >
-
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--
+        The launch window, drawn before Compose's first frame. Its background is the
+        app's own (window_background mirrors LightBackground / DarkBackground in Color.kt),
+        so launch is not a black flash in light mode, and the status bar is clear so the
+        screen runs up behind it from the first frame. values-night holds the dark twin.
+    -->
+    <style name="Theme.Connect" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/window_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 </resources>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -42,6 +44,9 @@ fun LoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            // Nothing above draws a bar any more, so the form keeps itself clear of the
+            // status and navigation bars; the background runs on behind both.
+            .systemBarsPadding()
             .padding(
                 start = SpaceLarge, end = SpaceLarge, top = SpaceLarge, bottom = 40.dp
             )
@@ -83,19 +88,13 @@ fun LoginScreen(
                 })
             Spacer(modifier = Modifier.height(SpaceLarge))
             Button(
-                colors = ButtonDefaults.buttonColors(
-                    MaterialTheme.colorScheme.inversePrimary
-                ),
                 elevation = ButtonDefaults.buttonElevation(2.dp),
                 onClick = {
                     navController.navigate(Screen.MainFeedScreen.route)
                 }, modifier = Modifier.align(Alignment.End),
 
             ) {
-                Text(
-                    text = stringResource(id = R.string.login),
-                    color = MaterialTheme.colorScheme.onTertiary
-                )
+                Text(text = stringResource(id = R.string.login))
             }
         }
 
@@ -106,13 +105,15 @@ fun LoginScreen(
                 val signUpText = stringResource(id = R.string.sign_up)
                 withStyle(
                     style = SpanStyle(
-                        color = MaterialTheme.colorScheme.inversePrimary
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
                     )
                 ) {
                     append(signUpText)
                 }
             },
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .clickable {

@@ -2,7 +2,6 @@ package com.abcoding.connect.presentation.search
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Search
@@ -32,7 +31,6 @@ import com.abcoding.connect.presentation.ui.theme.SpaceMedium
 import com.abcoding.connect.presentation.ui.theme.SpaceSmall
 import com.abcoding.connect.presentation.util.states.StandardTextFieldState
 
-@ExperimentalMaterialApi
 @Composable
 fun SearchScreen(
     navController: NavController,
@@ -84,8 +82,8 @@ fun SearchScreen(
                         user = User(
                             profilePictureUrl = "",
                             username = "Abdul Basid",
-                            description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed\n" +
-                                    "diam nonumy eirmod tempor invidunt ut labore et dolore \n" +
+                            description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed " +
+                                    "diam nonumy eirmod tempor invidunt ut labore et dolore " +
                                     "magna aliquyam erat, sed diam voluptua",
                             followerCount = 234,
                             followingCount = 534,
@@ -107,7 +105,6 @@ fun SearchScreen(
     }
 }
 
-@OptIn(ExperimentalMaterialApi::class)
 @Preview
 @Composable
 fun Preview() {

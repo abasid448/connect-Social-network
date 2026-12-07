@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
@@ -130,11 +129,13 @@ fun StandardScaffold(
         CompositionLocalProvider(
             LocalBottomBarClearance provides innerPadding.calculateBottomPadding(),
         ) {
+            // No status-bar padding here: each screen draws its top edge — toolbar, header,
+            // banner — up behind the status bar and pads only its own content, so the bar
+            // is a continuation of the screen instead of a band of window colour above it.
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(if (useGlass) Modifier.liquidGlassSource(glass) else Modifier)
-                    .statusBarsPadding(),
+                    .then(if (useGlass) Modifier.liquidGlassSource(glass) else Modifier),
             ) {
                 content()
             }

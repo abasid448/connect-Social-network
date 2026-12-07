@@ -25,11 +25,7 @@ fun ChatScreen(navController: NavController) {
         StandardToolbar(
             navController = navController,
             title = {
-                androidx.compose.material.Text(
-                    text = stringResource(id = R.string.chat),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+                Text(text = stringResource(id = R.string.chat))
             },
             modifier = Modifier.fillMaxWidth(),
             showBackArrow = true,

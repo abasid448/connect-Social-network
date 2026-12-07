@@ -17,10 +17,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Card
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.Text
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -42,7 +44,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.abcoding.connect.R
@@ -51,7 +52,6 @@ import com.abcoding.connect.domain.models.Post
 import com.abcoding.connect.presentation.components.ActionButtons
 import com.abcoding.connect.presentation.components.StandardToolbar
 import com.abcoding.connect.presentation.ui.theme.ConnectTheme
-import com.abcoding.connect.presentation.ui.theme.HintGray
 import com.abcoding.connect.presentation.ui.theme.ProfilePictureSizeExtraSmall
 import com.abcoding.connect.presentation.ui.theme.ProfilePictureSizeExtraSmallplus
 import com.abcoding.connect.presentation.ui.theme.ProfilePictureSizeMedium
@@ -70,11 +70,7 @@ fun PostDetailScreen(
         StandardToolbar(
             navController = navController,
             title = {
-                Text(
-                    text = stringResource(id = R.string.your_feed),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+                Text(text = stringResource(id = R.string.your_feed))
             },
             modifier = Modifier.fillMaxWidth(),
             showBackArrow = true,
@@ -121,7 +117,7 @@ fun PostDetailScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "abdul_bazzi",
-                                style = MaterialTheme.typography.bodyLarge,
+                                style = MaterialTheme.typography.titleSmall,
                                 modifier = Modifier.clickable(onClick = { })
                             )
                         }
@@ -161,13 +157,12 @@ fun PostDetailScreen(
                         Spacer(modifier = Modifier.height(SpaceSmall))
 
                         Text(
-                            text = stringResource(
-                                id = R.string.liked_by_x_people,
+                            text = pluralStringResource(
+                                id = R.plurals.liked_by_x_people,
+                                count = post.likeCount,
                                 post.likeCount
                             ),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
-                            style = MaterialTheme.typography.headlineSmall
+                            style = MaterialTheme.typography.titleMedium
                         )
 
                         // Post Content
@@ -209,8 +204,10 @@ fun Comment(
 ) {
     Card(
         modifier = modifier,
-        elevation = 0.dp,
-        backgroundColor = MaterialTheme.colorScheme.background,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+        ),
     ) {
         Column(
             modifier = Modifier
@@ -234,16 +231,17 @@ fun Comment(
                         contentScale = ContentScale.Crop
                     )
                     Spacer(modifier = Modifier.width(SpaceSmall))
+                    // Material 2's theme was never set up here, so these read its defaults:
+                    // Roboto, and black text that vanished in dark mode.
                     Text(
                         text = comment.username,
-                        fontWeight = FontWeight.Bold,
-                        style = androidx.compose.material.MaterialTheme.typography.body2,
-                        color = androidx.compose.material.MaterialTheme.colors.onBackground
+                        style = MaterialTheme.typography.titleSmall,
                     )
                 }
                 Text(
                     text = "2 days ago",
-                    style = androidx.compose.material.MaterialTheme.typography.body2
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(modifier = Modifier.height(SpaceMedium))
@@ -252,8 +250,7 @@ fun Comment(
             ) {
                 Text(
                     text = comment.comment,
-                    style = androidx.compose.material.MaterialTheme.typography.body2,
-                    color = androidx.compose.material.MaterialTheme.colors.onBackground,
+                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(9f)
                 )
                 Spacer(modifier = Modifier.width(SpaceMedium))
@@ -266,7 +263,7 @@ fun Comment(
                     Icon(
                         imageVector = Icons.Outlined.FavoriteBorder,
                         tint = if (comment.isLiked) {
-                            MaterialTheme.colorScheme.error
+                            ConnectTheme.colors.like
                         } else {
                             MaterialTheme.colorScheme.outline
                         },
@@ -280,10 +277,13 @@ fun Comment(
             Spacer(modifier = Modifier.height(SpaceMedium))
             Text(
 
-                text = stringResource(id = R.string.liked_by_x_people, comment.likeCount),
-                fontWeight = FontWeight.Bold,
-                style = androidx.compose.material.MaterialTheme.typography.subtitle2,
-                color = androidx.compose.material.MaterialTheme.colors.onBackground
+                text = pluralStringResource(
+                    id = R.plurals.liked_by_x_people,
+                    count = comment.likeCount,
+                    comment.likeCount
+                ),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
