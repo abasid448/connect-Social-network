@@ -1,5 +1,6 @@
 package com.abcoding.connect.presentation.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.outlined.AddBox
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -141,10 +143,17 @@ fun StandardScaffold(
             // No status-bar padding here: each screen draws its top edge — toolbar, header,
             // banner — up behind the status bar and pads only its own content, so the bar
             // is a continuation of the screen instead of a band of window colour above it.
+            //
+            // The background is painted again *after* the source modifier so the recording
+            // holds it. The Scaffold's own fill sits underneath this Box, outside the
+            // recording, which left the snapshot transparent between the feed's cards: the
+            // held lens then bent nothing there, and the layered lens's per-channel passes
+            // came apart into bands of pure blue and red.
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(if (useGlass) Modifier.liquidGlassSource(glass) else Modifier),
+                    .then(if (useGlass) Modifier.liquidGlassSource(glass) else Modifier)
+                    .background(MaterialTheme.colorScheme.background),
             ) {
                 content()
             }
