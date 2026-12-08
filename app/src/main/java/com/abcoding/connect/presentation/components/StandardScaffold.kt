@@ -35,7 +35,7 @@ import com.abcoding.liquidglass.LiquidTab
 import com.abcoding.liquidglass.LiquidTabBarStyle
 import com.abcoding.liquidglass.liquidGlassSource
 import com.abcoding.liquidglass.rememberLiquidGlassState
-import com.abcoding.liquidglass.supportsLiquidGlassNav
+import com.abcoding.liquidglass.supportsGlassBackdrop
 
 /**
  * How much room the bottom bar takes over the content: its height plus its gap off
@@ -95,14 +95,17 @@ fun StandardScaffold(
         }
     }
 
-    // Recording the backdrop copies the whole screen into an offscreen layer on every
-    // frame it draws, and that — not the bar — is the expensive part. Below
-    // supportsLiquidGlassNav (Android 11) nothing is recorded and the bar draws its
-    // own fill. The swell is gated separately and stays on everywhere: below API 33
-    // it is a resized capsule with no shader and no backdrop, cheap on any device,
-    // and it is what makes the selection visibly grow and travel between tabs.
+    // The content is recorded so the bar can show it through the glass: blurred and
+    // bent by the rim lens from Android 10 up. Android 12+ does it with RenderEffect
+    // and AGSL. Android 10–11 has neither, and the library fakes both with scaled
+    // layers that replay the content once per lens band — on a Poco F1 that costs
+    // ~16ms of RenderThread per scrolling frame against ~3.5ms for the flat fill
+    // (debug build, measured 2026-12-07). Kept on there by choice, for the look.
+    // The swell is gated separately and stays on everywhere: below API 33 it is a
+    // resized capsule with no shader, and it is what makes the selection visibly grow
+    // and travel between tabs.
     val glass = rememberLiquidGlassState()
-    val useGlass = supportsLiquidGlassNav
+    val useGlass = supportsGlassBackdrop
 
 
     Scaffold(
