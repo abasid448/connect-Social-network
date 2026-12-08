@@ -13,7 +13,6 @@ import io.mockk.impl.annotations.RelaxedMockK
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineDispatcher
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runBlockingTest
 import org.junit.Assert.*
 import org.junit.Before
@@ -54,7 +53,10 @@ class SplashScreenTest {
             .onNodeWithContentDescription("Logo")
             .assertExists()
 
-        advanceTimeBy(Constants.SPLASH_SCREEN_DURATION)
+        testScheduler.apply {
+            advanceTimeBy(Constants.SPLASH_SCREEN_DURATION)
+            runCurrent()
+        }
 
 
         verify {
