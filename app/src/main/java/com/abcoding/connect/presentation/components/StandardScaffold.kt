@@ -48,14 +48,20 @@ import com.abcoding.liquidglass.supportsGlassBackdrop
 val LocalBottomBarClearance = compositionLocalOf { 0.dp }
 
 /**
- * The library's defaults are its iOS measurements — bar height, side margins, glyph
- * and label sizes. Two things differ:
+ * The library's defaults are its iOS measurements — side margins, glyph size. What
+ * differs:
  *  - No ring around each glyph: inside it a Material icon draws at 62% of its size,
  *    while the stock iOS bar draws its symbols at full size.
- *  - The selected tab is its glyph alone, centred in the pill; the other tabs keep
- *    their captions. That difference, with the pill, is what marks the active tab.
+ *  - Icons only. Without a row of captions the bar drops from 68dp to 62dp, and the
+ *    pill keeps the 56dp height it had: a 3dp margin, so at rest it all but fills
+ *    the bar, and held it stands ~7.5dp past it top and bottom.
  */
-private val TabBarStyle = LiquidTabBarStyle(circledIcons = false, showSelectedLabel = false)
+private val TabBarStyle = LiquidTabBarStyle(
+    circledIcons = false,
+    showLabels = false,
+    height = 62.dp,
+    pillInset = 3.dp,
+)
 
 /**
  * The least the bar floats off the screen edge. With gesture navigation iOS lets the
