@@ -4,7 +4,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.navigation.NavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.abcoding.connect.presentation.MainActivity
+import com.abcoding.connect.HiltTestActivity
+import com.abcoding.connect.R
 import com.abcoding.connect.presentation.ui.theme.ConnectTheme
 import com.abcoding.connect.presentation.util.Constants
 import com.abcoding.connect.presentation.util.Screen
@@ -26,7 +27,7 @@ import org.junit.runner.RunWith
 class SplashScreenTest {
 
     @get:Rule
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    val composeTestRule = createAndroidComposeRule<HiltTestActivity>()
 
     @RelaxedMockK
     lateinit var navController: NavController
@@ -50,7 +51,7 @@ class SplashScreenTest {
         }
 
         composeTestRule
-            .onNodeWithContentDescription("Logo")
+            .onNodeWithContentDescription(composeTestRule.activity.getString(R.string.app_name))
             .assertExists()
 
         testScheduler.apply {
