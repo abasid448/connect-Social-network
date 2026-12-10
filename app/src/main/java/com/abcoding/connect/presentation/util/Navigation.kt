@@ -45,8 +45,8 @@ private val NavBackStackEntry.isTab: Boolean
  * entry on the last tab, and each tab gets its own state back when re-selected.
  *
  * Anchored on the home tab, not the graph's start destination: the graph starts at
- * Login, which stays at the bottom of the stack, so popping to it would drop the
- * user out of the app.
+ * Splash, which is gone from the stack by then. Logging in or registering clears
+ * everything below the feed, so the home tab is the bottom of the stack.
  */
 fun NavController.navigateToTab(route: String) {
     navigate(route) {

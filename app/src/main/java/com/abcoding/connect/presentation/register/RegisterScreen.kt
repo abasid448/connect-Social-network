@@ -40,9 +40,10 @@ fun RegisterScreen(
     val state = viewModel.state.value
     LaunchedEffect(state.isRegistered) {
         if (state.isRegistered) {
-            // As Login does: the app over Login, with Register gone from the stack.
+            // As Login does: Login and Register both leave the stack, so back from the
+            // feed leaves the app.
             navController.navigate(Screen.MainFeedScreen.route) {
-                popUpTo(Screen.LoginScreen.route)
+                popUpTo(Screen.LoginScreen.route) { inclusive = true }
             }
         }
     }

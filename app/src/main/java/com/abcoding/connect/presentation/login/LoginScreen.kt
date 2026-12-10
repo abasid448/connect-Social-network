@@ -70,7 +70,7 @@ fun LoginScreen(
                     viewModel.setUsernameText(it)
                 },
                 hint = stringResource(id = R.string.login_hint),
-                error = viewModel.usernameError.value
+                error = missingFieldError(viewModel.isUsernameMissing.value)
             )
 
             Spacer(modifier = Modifier.height(SpaceLarge))
@@ -81,7 +81,7 @@ fun LoginScreen(
                 },
                 hint = stringResource(id = R.string.password_hint),
                 keyboardType = KeyboardType.Password,
-                error = viewModel.passwordError.value,
+                error = missingFieldError(viewModel.isPasswordMissing.value),
                 showPasswordToggle = viewModel.showPassword.value,
                 onPasswordToggleClick = {
                     viewModel.setShowPassword(it)
@@ -90,7 +90,13 @@ fun LoginScreen(
             Button(
                 elevation = ButtonDefaults.buttonElevation(2.dp),
                 onClick = {
-                    navController.navigate(Screen.MainFeedScreen.route)
+                    if (viewModel.login()) {
+                        // Login leaves the stack once the app is open, so back from the
+                        // feed leaves the app instead of landing here again.
+                        navController.navigate(Screen.MainFeedScreen.route) {
+                            popUpTo(Screen.LoginScreen.route) { inclusive = true }
+                        }
+                    }
                 }, modifier = Modifier.align(Alignment.End),
 
             ) {
@@ -124,3 +130,7 @@ fun LoginScreen(
     }
 
 }
+
+@Composable
+private fun missingFieldError(isMissing: Boolean): String =
+    if (isMissing) stringResource(R.string.this_field_cant_be_empty) else ""

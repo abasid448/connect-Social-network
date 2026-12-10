@@ -4,44 +4,45 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.lang.Error
 import javax.inject.Inject
 
 @HiltViewModel
-class LoginViewModel @Inject constructor(): ViewModel(
-
-) {
+class LoginViewModel @Inject constructor() : ViewModel() {
     private val _usernameText = mutableStateOf("")
-    val usernameText : State<String> = _usernameText
+    val usernameText: State<String> = _usernameText
 
     private val _passwordText = mutableStateOf("")
-    val passwordText : State<String> = _passwordText
+    val passwordText: State<String> = _passwordText
 
     private val _showPassword = mutableStateOf(false)
-    val showPassword : State<Boolean> = _showPassword
+    val showPassword: State<Boolean> = _showPassword
 
-    private val _usernameError = mutableStateOf("")
-    val usernameError : State<String> = _usernameError
+    /** Set by [login], as Register's errors are: they hold until the next attempt. */
+    private val _isUsernameMissing = mutableStateOf(false)
+    val isUsernameMissing: State<Boolean> = _isUsernameMissing
 
-    private val _passwordError = mutableStateOf("")
-    val passwordError : State<String> = _passwordError
+    private val _isPasswordMissing = mutableStateOf(false)
+    val isPasswordMissing: State<Boolean> = _isPasswordMissing
 
-
-    fun setUsernameText (username: String){
+    fun setUsernameText(username: String) {
         _usernameText.value = username
     }
 
-    fun setPasswordText(passwordText: String){
+    fun setPasswordText(passwordText: String) {
         _passwordText.value = passwordText
     }
-    fun setISUserNameError (error: String){
-        _usernameText.value = error
-    }
-    fun setPasswordError (error: String){
-        _passwordError.value = error
+
+    fun setShowPassword(showPassword: Boolean) {
+        _showPassword.value = showPassword
     }
 
-    fun setShowPassword(showPassword:Boolean)  {
-        _showPassword.value = showPassword
+    /**
+     * Whether the user may go on into the app. There's no server to check the password
+     * against, so all Login can ask is that both fields are filled.
+     */
+    fun login(): Boolean {
+        _isUsernameMissing.value = usernameText.value.isBlank()
+        _isPasswordMissing.value = passwordText.value.isBlank()
+        return !isUsernameMissing.value && !isPasswordMissing.value
     }
 }
