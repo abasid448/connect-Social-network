@@ -29,7 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.abcoding.connect.R
-import com.abcoding.connect.domain.models.User
+import com.abcoding.connect.domain.models.Profile
 import com.abcoding.connect.presentation.ui.theme.ProfilePictureSizeLarge
 import com.abcoding.connect.presentation.ui.theme.SpaceLarge
 import com.abcoding.connect.presentation.ui.theme.SpaceMedium
@@ -37,13 +37,16 @@ import com.abcoding.connect.presentation.ui.theme.SpaceSmall
 
 @Composable
 fun ProfileHeaderSection(
+    profile: Profile,
+    onEditClick: () -> Unit,
+    onFollowersClick: () -> Unit,
+    onFollowingClick: () -> Unit,
+    onPostsClick: () -> Unit,
+    onFollowClick: () -> Unit,
+    onMessageClick: () -> Unit,
     modifier: Modifier = Modifier,
-    user: User,
-    isOwnProfile: Boolean = true,
-    onEditClick: () -> Unit = {}
-
-
 ) {
+    val isOwnProfile = profile.isOwnProfile
     Column(
         modifier = modifier
             .fillMaxWidth(),
@@ -61,7 +64,7 @@ fun ProfileHeaderSection(
                 )
         ) {
             Text(
-                text = user.username,
+                text = profile.username,
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
             )
@@ -80,13 +83,18 @@ fun ProfileHeaderSection(
         }
         Spacer(modifier = Modifier.height(SpaceMedium))
         Text(
-            text = user.description,
+            text = profile.bio,
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(SpaceLarge))
-        ProfileStats(user = user,
-            isOwnProfile = isOwnProfile
+        ProfileStats(
+            profile = profile,
+            onFollowersClick = onFollowersClick,
+            onFollowingClick = onFollowingClick,
+            onPostsClick = onPostsClick,
+            onFollowClick = onFollowClick,
+            onMessageClick = onMessageClick,
         )
     }
 

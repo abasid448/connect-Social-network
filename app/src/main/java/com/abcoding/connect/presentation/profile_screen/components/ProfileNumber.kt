@@ -1,5 +1,6 @@
 package com.abcoding.connect.presentation.profile_screen.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,11 +16,13 @@ import com.abcoding.connect.presentation.ui.theme.SpaceSmall
 @Composable
 fun ProfileNumber(
     number: Int,
-    text:String
-){
+    text: String,
+    onClick: () -> Unit,
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier.clickable(onClick = onClick),
     ) {
         Text(text = number.toString(),
             style = MaterialTheme.typography.headlineSmall,

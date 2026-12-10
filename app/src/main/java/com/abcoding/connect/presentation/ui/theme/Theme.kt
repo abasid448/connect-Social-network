@@ -105,6 +105,8 @@ data class ConnectColors(
     val storyRingUnseen: List<Color>,
     val storyRingSeen: Color,
     val mediaScrim: Color,
+    val mediaBackground: Color,
+    val onMedia: Color,
 )
 
 private val LightConnectColors = ConnectColors(
@@ -112,6 +114,8 @@ private val LightConnectColors = ConnectColors(
     storyRingUnseen = StoryRingUnseen,
     storyRingSeen = LightOutlineVariant,
     mediaScrim = MediaScrim,
+    mediaBackground = MediaBackground,
+    onMedia = OnMedia,
 )
 
 private val DarkConnectColors = LightConnectColors.copy(storyRingSeen = DarkOutlineVariant)

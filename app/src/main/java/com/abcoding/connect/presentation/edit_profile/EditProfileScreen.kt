@@ -1,6 +1,21 @@
 package com.abcoding.connect.presentation.edit_profile
 
 import androidx.compose.foundation.Image
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.input.KeyboardType
+import com.abcoding.connect.presentation.components.RemoteImage
+import com.abcoding.connect.presentation.ui.theme.ConnectTheme
+import com.abcoding.connect.presentation.ui.theme.EditBadgeSize
+import com.abcoding.connect.presentation.ui.theme.IconSizeMedium
+import com.abcoding.connect.presentation.ui.theme.SpaceSmall
+import com.abcoding.connect.presentation.util.Constants
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -35,12 +49,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.abcoding.connect.R
 import com.abcoding.connect.presentation.components.StandardTextField
 import com.abcoding.connect.presentation.components.StandardToolbar
@@ -48,10 +60,8 @@ import com.abcoding.connect.presentation.edit_profile.components.Chip
 import com.abcoding.connect.presentation.ui.theme.ProfilePictureSizeLarge
 import com.abcoding.connect.presentation.ui.theme.SpaceLarge
 import com.abcoding.connect.presentation.ui.theme.SpaceMedium
-import com.abcoding.connect.presentation.util.states.StandardTextFieldState
 import com.google.accompanist.flowlayout.FlowRow
 import com.google.accompanist.flowlayout.MainAxisAlignment
-import kotlin.random.Random
 
 @Composable
 fun EditProfileScreen(
@@ -59,6 +69,14 @@ fun EditProfileScreen(
     viewModel: EditProfileViewModel = hiltViewModel(),
     profilePictureSize: Dp = ProfilePictureSizeLarge
 ) {
+    val pickBanner = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.setBanner(uri.toString())
+    }
+    val pickProfilePicture = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.setProfilePicture(uri.toString())
+    }
+    val imageOnly = PickVisualMediaRequest(PickVisualMedia.ImageOnly)
+
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -66,7 +84,7 @@ fun EditProfileScreen(
             navController = navController,
             showBackArrow = true,
             navActions = {
-                IconButton(onClick = {}) {
+                IconButton(onClick = { if (viewModel.save()) navController.navigateUp() }) {
                     Icon(
                         imageVector = Icons.Default.Check,
                         contentDescription = stringResource(id = R.string.save_changes),
@@ -80,12 +98,15 @@ fun EditProfileScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
         ) {
             BannerEditSection(
-                bannerImage = painterResource(id = R.drawable.background),
-                profileImage = painterResource(id = R.drawable.basid),
-                profilePictureSize = profilePictureSize
+                bannerUrl = viewModel.bannerUrl,
+                profilePictureUrl = viewModel.profilePictureUrl,
+                profilePictureSize = profilePictureSize,
+                onBannerClick = { pickBanner.launch(imageOnly) },
+                onProfileImageClick = { pickProfilePicture.launch(imageOnly) },
             )
             Column(
                 modifier = Modifier
@@ -96,73 +117,59 @@ fun EditProfileScreen(
                 StandardTextField(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    text = viewModel.usernameState.value.text,
+                    text = viewModel.username,
                     hint = stringResource(id = R.string.username),
-                    error = viewModel.usernameState.value.error,
+                    error = viewModel.usernameError.message(),
                     leadingIcon = Icons.Default.Person,
-                    onValueChange = {
-                        viewModel.setUsernameState(
-                            StandardTextFieldState(text = it)
-                        )
-                    }
+                    onValueChange = viewModel::onUsernameChange,
                 )
                 Spacer(modifier = Modifier.height(SpaceMedium))
                 StandardTextField(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    text = viewModel.githubTextFieldState.value.text,
+                    text = viewModel.gitHub,
                     hint = stringResource(id = R.string.github_profile_url),
-                    error = viewModel.githubTextFieldState.value.error,
+                    error = viewModel.gitHubError.message(),
+                    maxLength = Constants.MAX_LINK_LENGTH,
+                    keyboardType = KeyboardType.Uri,
                     leadingIcon = ImageVector.vectorResource(id = R.drawable.ic_github_icon_1),
-                    onValueChange = {
-                        viewModel.setGithubTextFieldState(
-                            StandardTextFieldState(text = it)
-                        )
-                    }
+                    onValueChange = viewModel::onGitHubChange,
                 )
                 Spacer(modifier = Modifier.height(SpaceMedium))
                 StandardTextField(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    text = viewModel.instagramTextFieldState.value.text,
+                    text = viewModel.instagram,
                     hint = stringResource(id =R.string.instagram_profile_url),
-                    error = viewModel.instagramTextFieldState.value.error,
+                    error = viewModel.instagramError.message(),
+                    maxLength = Constants.MAX_LINK_LENGTH,
+                    keyboardType = KeyboardType.Uri,
                     leadingIcon = ImageVector.vectorResource(id = R.drawable.ic_instagram_glyph_1),
-                    onValueChange = {
-                        viewModel.setInstagramTextFieldState(
-                            StandardTextFieldState(text = it)
-                        )
-                    }
+                    onValueChange = viewModel::onInstagramChange,
                 )
                 Spacer(modifier = Modifier.height(SpaceMedium))
                 StandardTextField(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    text = viewModel.linkedInTextFieldState.value.text,
+                    text = viewModel.linkedIn,
                     hint = stringResource(id = R.string.linked_in_profile_url),
-                    error = viewModel.linkedInTextFieldState.value.error,
+                    error = viewModel.linkedInError.message(),
+                    maxLength = Constants.MAX_LINK_LENGTH,
+                    keyboardType = KeyboardType.Uri,
                     leadingIcon = ImageVector.vectorResource(id = R.drawable.ic_linkedin_icon_1),
-                    onValueChange = {
-                        viewModel.setLinkedInTextFieldState(
-                            StandardTextFieldState(text = it)
-                        )
-                    }
+                    onValueChange = viewModel::onLinkedInChange,
                 )
                 Spacer(modifier = Modifier.height(SpaceMedium))
                 StandardTextField(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    text = viewModel.bioState.value.text,
+                    text = viewModel.bio,
                     hint = stringResource(id = R.string.your_bio),
-                    error = viewModel.bioState.value.error,
                     singleLine = false,
-                    maxLines = 3,
+                    maxLines = Constants.BIO_MAX_LINES,
+                    maxLength = Constants.MAX_BIO_LENGTH,
                     leadingIcon = Icons.Default.Description,
-                    onValueChange = {
-                        viewModel.setBioState(
-                            StandardTextFieldState(text = it)
-                        )
-                    }
+                    onValueChange = viewModel::onBioChange,
                 )
                 Spacer(modifier = Modifier.height(SpaceMedium))
                 Text(
@@ -178,22 +185,18 @@ fun EditProfileScreen(
                     mainAxisSpacing = SpaceMedium,
                     crossAxisSpacing = SpaceMedium
                 ) {
-                    listOf(
-                        "Kotlin",
-                        "JavaScript",
-                        "Assembly",
-                        "C++",
-                        "C",
-                        "C#",
-                        "Dart",
-                        "TypeScript",
-                        "Python",
-                    ).forEach {
+                    viewModel.skills.forEach { skill ->
+                        val selected = skill.name in viewModel.selectedSkills
                         Chip(
-                            text = it,
-                            selected = Random.nextInt(2) == 0
+                            text = skill.name,
+                            selected = selected,
+                            // Once three are picked, the rest fade: they can't be added
+                            // until one is dropped.
+                            modifier = Modifier.alpha(
+                                if (selected || !viewModel.skillsFull) 1f else Constants.UNAVAILABLE_CHIP_ALPHA
+                            ),
                         ) {
-
+                            viewModel.toggleSkill(skill.name)
                         }
                     }
                 }
@@ -204,12 +207,21 @@ fun EditProfileScreen(
 }
 
 @Composable
+private fun FieldError?.message(): String = when (this) {
+    FieldError.Empty -> stringResource(R.string.this_field_cant_be_empty)
+    FieldError.TooShort -> stringResource(R.string.input_too_short, Constants.MIN_USERNAME_LENGTH)
+    FieldError.InvalidUrl -> stringResource(R.string.not_a_valid_url)
+    null -> ""
+}
+
+/** The banner and the picture over it; each opens the photo picker, as its camera badge says. */
+@Composable
 fun BannerEditSection(
-    bannerImage: Painter,
-    profileImage: Painter,
+    bannerUrl: String?,
+    profilePictureUrl: String,
+    onBannerClick: () -> Unit,
+    onProfileImageClick: () -> Unit,
     profilePictureSize: Dp = ProfilePictureSizeLarge,
-    onBannerClick: () -> Unit = {},
-    onProfileImageClick: () -> Unit = {}
 ) {
     val bannerHeight = (LocalConfiguration.current.screenWidthDp / 3f).dp
 
@@ -218,34 +230,63 @@ fun BannerEditSection(
             .fillMaxWidth()
             .height(bannerHeight + profilePictureSize / 2f)
     ) {
-        Image(
-            painter = bannerImage,
-            contentDescription = null,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(bannerHeight)
-        )
-        Image(
-            painter = profileImage,
-            contentDescription = null,
+                .clickable(onClick = onBannerClick)
+        ) {
+            val description = stringResource(R.string.change_banner)
+            if (bannerUrl != null) {
+                RemoteImage(url = bannerUrl, contentDescription = description, modifier = Modifier.fillMaxSize())
+            } else {
+                Image(
+                    painter = painterResource(id = R.drawable.background),
+                    contentDescription = description,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            CameraBadge(Modifier.align(Alignment.TopEnd).padding(SpaceSmall))
+        }
+        Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .size(profilePictureSize)
-                .clip(CircleShape)
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    shape = CircleShape
-                ),
-            contentScale = ContentScale.Crop
-
-        )
+                .clickable(onClick = onProfileImageClick)
+        ) {
+            RemoteImage(
+                url = profilePictureUrl,
+                contentDescription = stringResource(R.string.change_profile_picture),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        shape = CircleShape
+                    ),
+            )
+            CameraBadge(Modifier.align(Alignment.BottomEnd))
+        }
     }
 }
 
-@Preview
+/** Marks a picture as one that can be changed. */
 @Composable
-fun Preview() {
-    val navController = rememberNavController()
-    EditProfileScreen(navController = navController)
+private fun CameraBadge(modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(EditBadgeSize)
+            .clip(CircleShape)
+            .background(ConnectTheme.colors.mediaScrim)
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.PhotoCamera,
+            contentDescription = null,
+            tint = ConnectTheme.colors.onMedia,
+            modifier = Modifier.size(IconSizeMedium),
+        )
+    }
 }

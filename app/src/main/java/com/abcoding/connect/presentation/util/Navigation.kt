@@ -9,22 +9,25 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.abcoding.connect.domain.models.Post
-import com.abcoding.connect.presentation.PersonListScreen
 import com.abcoding.connect.presentation.activitysceen.ActivityScreen
 import com.abcoding.connect.presentation.chat_screen.ChatScreen
 import com.abcoding.connect.presentation.create_post.CreatePostScreen
 import com.abcoding.connect.presentation.edit_profile.EditProfileScreen
 import com.abcoding.connect.presentation.main_screen.MainFeedScreen
+import com.abcoding.connect.presentation.message.MessageScreen
+import com.abcoding.connect.presentation.person_list.PersonListScreen
 import com.abcoding.connect.presentation.login.LoginScreen
 import com.abcoding.connect.presentation.post_details.PostDetailScreen
 import com.abcoding.connect.presentation.profile_screen.ProfileScreen
 import com.abcoding.connect.presentation.register.RegisterScreen
 import com.abcoding.connect.presentation.search.SearchScreen
 import com.abcoding.connect.presentation.splash.SplashScreen
+import com.abcoding.connect.presentation.story.StoryScreen
 
 /** The destinations the bottom bar switches between. */
 private val TabRoutes = setOf(
@@ -66,7 +69,7 @@ private val tabExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> Exi
 fun Navigation(navController: NavHostController){
     NavHost(
         navController = navController,
-        startDestination = Screen.LoginScreen.route,
+        startDestination = Screen.SplashScreen.route,
         modifier = Modifier.fillMaxSize()
     ){
          composable(Screen.SplashScreen.route){
@@ -84,10 +87,22 @@ fun Navigation(navController: NavHostController){
         composable(Screen.ChatScreen.route){
             ChatScreen(navController = navController)
         }
+        composable(
+            Screen.MessageScreen.route,
+            arguments = listOf(navArgument(Screen.ARG_USER_ID) { type = NavType.StringType }),
+        ){
+            MessageScreen(navController = navController)
+        }
         composable(Screen.ActivityScreen.route){
             ActivityScreen(navController = navController)
         }
         composable(Screen.ProfileScreen.route, enterTransition = tabEnter, exitTransition = tabExit){
+            ProfileScreen(navController = navController)
+        }
+        composable(
+            Screen.UserProfileScreen.route,
+            arguments = listOf(navArgument(Screen.ARG_USER_ID) { type = NavType.StringType }),
+        ){
             ProfileScreen(navController = navController)
         }
         composable(Screen.EditProfileScreen.route){
@@ -99,25 +114,32 @@ fun Navigation(navController: NavHostController){
         composable(Screen.SearchScreen.route, enterTransition = tabEnter, exitTransition = tabExit){
             SearchScreen(navController = navController)
         }
-
-        composable(Screen.PostDetailScreen.route){
-            PostDetailScreen(navController = navController,
-                post = Post(
-                    username = "Abdul Basid",
-                    imageUrl = "",
-                    profilePictureUrl = "",
-                    description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed " +
-                            "diam nonumy eirmod tempor invidunt ut labore et dolore magna " +
-                            "aliquyam erat, sed diam voluptua. Lorem ipsum dolor sit amet, " +
-                            "consetetur sadipscing elitr, sed diam nonumy eirmod tempor " +
-                            "invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.",
-                    likeCount = 70,
-                    commentCount = 17
-                )
-            )
+        composable(
+            Screen.PostDetailScreen.route,
+            arguments = listOf(
+                navArgument(Screen.ARG_POST_ID) { type = NavType.StringType },
+                navArgument(Screen.ARG_FOCUS_COMMENT) {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+            ),
+        ){
+            PostDetailScreen(navController = navController)
         }
-        composable(Screen.PersonalListScreen.route){
+        composable(
+            Screen.PersonListScreen.route,
+            arguments = listOf(
+                navArgument(Screen.ARG_LIST_KIND) { type = NavType.StringType },
+                navArgument(Screen.ARG_SUBJECT_ID) { type = NavType.StringType },
+            ),
+        ){
             PersonListScreen(navController = navController)
+        }
+        composable(
+            Screen.StoryScreen.route,
+            arguments = listOf(navArgument(Screen.ARG_USER_ID) { type = NavType.StringType }),
+        ){
+            StoryScreen(navController = navController)
         }
     }
 }

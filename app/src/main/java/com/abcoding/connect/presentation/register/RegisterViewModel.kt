@@ -4,14 +4,15 @@ import android.util.Patterns
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import com.abcoding.connect.data.ProfileRepository
 import com.abcoding.connect.presentation.util.Constants
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class RegisterViewModel @Inject constructor() : ViewModel(
-
-) {
+class RegisterViewModel @Inject constructor(
+    private val profileRepository: ProfileRepository,
+) : ViewModel() {
     private val _state = mutableStateOf(RegisterState())
     val state: State<RegisterState> = _state
 
@@ -39,6 +40,15 @@ class RegisterViewModel @Inject constructor() : ViewModel(
                 validateUserName(state.value.usernameText)
                 validateEmail(state.value.emailText)
                 validatePassword(state.value.passwordText)
+                val valid = state.value.run {
+                    usernameError == null && emailError == null && passwordError == null
+                }
+                if (valid) {
+                    // There's no account to create without the server; signing up names
+                    // the user and lets them in.
+                    profileRepository.register(state.value.usernameText, state.value.emailText)
+                    _state.value = _state.value.copy(isRegistered = true)
+                }
             }
 
             is RegisterEvent.TogglePasswordVisibility -> {

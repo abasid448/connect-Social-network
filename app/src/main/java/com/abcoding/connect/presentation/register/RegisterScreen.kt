@@ -14,6 +14,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,6 +30,7 @@ import com.abcoding.connect.R
 import com.abcoding.connect.presentation.components.StandardTextField
 import com.abcoding.connect.presentation.ui.theme.SpaceLarge
 import com.abcoding.connect.presentation.util.Constants
+import com.abcoding.connect.presentation.util.Screen
 
 @Composable
 fun RegisterScreen(
@@ -36,6 +38,14 @@ fun RegisterScreen(
     viewModel: RegisterViewModel = hiltViewModel()
 ) {
     val state = viewModel.state.value
+    LaunchedEffect(state.isRegistered) {
+        if (state.isRegistered) {
+            // As Login does: the app over Login, with Register gone from the stack.
+            navController.navigate(Screen.MainFeedScreen.route) {
+                popUpTo(Screen.LoginScreen.route)
+            }
+        }
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()

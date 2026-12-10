@@ -2,6 +2,7 @@ package com.abcoding.connect.presentation.search
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Search
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -21,10 +23,11 @@ import androidx.navigation.compose.rememberNavController
 import com.abcoding.connect.presentation.components.LocalBottomBarClearance
 import com.abcoding.connect.presentation.components.StandardToolbar
 import com.abcoding.connect.R
-import com.abcoding.connect.domain.models.User
 import com.abcoding.connect.presentation.components.StandardTextField
 import com.abcoding.connect.presentation.components.StandardTextFieldSmall
+import com.abcoding.connect.presentation.components.FollowToggleIcon
 import com.abcoding.connect.presentation.components.UserProfileItem
+import com.abcoding.connect.presentation.util.Screen
 import com.abcoding.connect.presentation.ui.theme.IconSizeMedium
 import com.abcoding.connect.presentation.ui.theme.SpaceLarge
 import com.abcoding.connect.presentation.ui.theme.SpaceMedium
@@ -73,30 +76,28 @@ fun SearchScreen(
         ) {
 
             Spacer(modifier = Modifier.height(SpaceSmall))
+            if (viewModel.results.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.no_users_found),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(SpaceLarge),
+                    textAlign = TextAlign.Center,
+                )
+            }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = LocalBottomBarClearance.current),
             ) {
-                items(10) {
+                items(viewModel.results, key = { it.userId }) { user ->
                     UserProfileItem(
-                        user = User(
-                            profilePictureUrl = "",
-                            username = "Abdul Basid",
-                            description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed " +
-                                    "diam nonumy eirmod tempor invidunt ut labore et dolore " +
-                                    "magna aliquyam erat, sed diam voluptua",
-                            followerCount = 234,
-                            followingCount = 534,
-                            postCount = 65
-                        ),
-                        actionIcon = {
-                            Icon(
-                                imageVector = Icons.Default.PersonAdd,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.size(IconSizeMedium)
-                            )
-                        }
+                        user = user,
+                        onItemClick = {
+                            navController.navigate(Screen.UserProfileScreen.createRoute(user.userId))
+                        },
+                        actionIcon = { FollowToggleIcon(isFollowing = user.isFollowing) },
+                        onActionItemClick = { viewModel.toggleFollow(user) },
                     )
                     Spacer(modifier = Modifier.height(SpaceMedium))
                 }

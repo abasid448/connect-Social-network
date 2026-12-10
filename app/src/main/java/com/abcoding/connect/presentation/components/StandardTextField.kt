@@ -76,7 +76,10 @@ fun StandardTextField(
             },
             isError = error.isNotBlank(),
             keyboardOptions = KeyboardOptions(
-                keyboardType = keyboardType
+                keyboardType = keyboardType,
+                // Only prose is corrected: on a link the keyboard turned "github.com" into
+                // "GitHub.com", and an e-mail or password should go in as typed.
+                autoCorrectEnabled = keyboardType == KeyboardType.Text,
             ),
             leadingIcon = if (leadingIcon != null) {
                 val icon: @Composable () -> Unit = {
@@ -89,7 +92,8 @@ fun StandardTextField(
                 }
                 icon
             } else null,
-            singleLine = true,
+            // The argument was ignored — every field was one line, the caption and bio too.
+            singleLine = singleLine,
             visualTransformation = if (!showPasswordToggle && isPasswordToggleDisplayed) {
                 PasswordVisualTransformation()
             } else {

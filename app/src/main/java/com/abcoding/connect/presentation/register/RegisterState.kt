@@ -7,7 +7,9 @@ data class RegisterState(
     val emailError: EmailError? = null,
     val usernameError: UsernmeError? = null,
     val passwordError: PasswordError? = null,
-    val isPasswordVisible: Boolean = false
+    val isPasswordVisible: Boolean = false,
+    /** Every field passed: the screen moves on into the app. */
+    val isRegistered: Boolean = false,
 ) {
     sealed class EmailError {
         object FieldEmpty : EmailError()

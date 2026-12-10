@@ -77,4 +77,59 @@
     <string name="input_too_short">The minimum length is %d</string>
     <string name="person_list">Person list</string>
     <string name="invalid_password">The password needs to contain at least one uppercase letter and one number</string>
+
+    <!-- Feed and stories -->
+    <string name="your_story">Your story</string>
+    <string name="just_now">Just now</string>
+    <string name="add_to_story">Add to your story</string>
+    <string name="story_of">%1$s\'s story</string>
+    <string name="close">Close</string>
+    <string name="more_options">More options</string>
+    <string name="post_image">Post image</string>
+    <string name="save">Save</string>
+    <string name="unsave">Remove from saved</string>
+    <string name="follow_user">Follow %1$s</string>
+    <string name="unfollow_user">Unfollow %1$s</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_post_title">Delete this post?</string>
+    <string name="delete_post_message">Its comments and likes go with it. This can\'t be undone.</string>
+
+    <!-- Sending a post -->
+    <string name="send_to">Send to</string>
+    <string name="send">Send</string>
+    <string name="sent">Sent</string>
+    <string name="more_apps">More apps</string>
+    <string name="share_post_text">%1$s on Connect: %2$s</string>
+
+    <!-- Post detail -->
+    <string name="add_a_comment">Add a comment…</string>
+    <string name="post_unavailable">This post isn\'t available</string>
+    <string name="your_comment">your comment</string>
+
+    <!-- Profiles and people -->
+    <string name="profile_unavailable">This profile isn\'t available</string>
+    <string name="no_posts_yet">No posts yet</string>
+    <string name="no_one_here_yet">No one here yet</string>
+    <string name="no_users_found">No users found</string>
+    <string name="message">Message</string>
+    <string name="github">GitHub</string>
+    <string name="instagram">Instagram</string>
+    <string name="linkedin">LinkedIn</string>
+    <string name="change_banner">Change banner</string>
+    <string name="change_profile_picture">Change profile picture</string>
+    <string name="not_a_valid_url">This isn\'t a web link</string>
+
+    <!-- Create post -->
+    <string name="choose_an_image_first">Choose an image first</string>
+
+    <!-- Activity -->
+    <string name="no_activity_yet">No activity yet</string>
+
+    <!-- Messages -->
+    <string name="no_messages_yet">No messages yet</string>
+    <string name="message_hint">Message…</string>
+    <string name="chat_you_prefix">You: %1$s</string>
+    <string name="sent_a_post">Sent a post</string>
+    <string name="you_sent_a_post">You sent a post</string>
 </resources>

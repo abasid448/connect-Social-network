@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
                             Screen.CreatePostScreen.route,
                             Screen.ProfileScreen.route,
                             Screen.ChatScreen.route,
+                            Screen.UserProfileScreen.route,
                         ),
                         modifier = Modifier.fillMaxSize()
 

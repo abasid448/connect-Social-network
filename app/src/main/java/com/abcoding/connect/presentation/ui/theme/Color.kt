@@ -97,8 +97,8 @@ val StoryRingUnseen = listOf(TealBright, TealBrand, TealDeep)
 /** Over photos, where the theme does not apply: darkens the edge that carries icons. */
 val MediaScrim = Color.Black.copy(alpha = 0.55f)
 
-/**
- * Unthemed hint grey. Only the unused StandardBottomNavItem still reads it; themed code
- * uses MaterialTheme.colorScheme.onSurfaceVariant.
- */
-val HintGray = Color(0xFF6D6D6D)
+/** Behind a full-screen photo (a story), in both themes: the photo is the content. */
+val MediaBackground = Color.Black
+
+/** Text and icons drawn straight on a photo or on [MediaBackground]. */
+val OnMedia = Color.White
